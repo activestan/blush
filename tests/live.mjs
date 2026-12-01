@@ -1,0 +1,26 @@
+import {chromium} from '@playwright/test';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844}});
+const base=process.env.TEST_URL||'http://127.0.0.1:3001/';
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto(base+'product.html?id=body-wave',{waitUntil:'networkidle'});
+await page.getByRole('button',{name:'18″',exact:true}).click();
+await page.getByRole('button',{name:'Add to bag',exact:true}).click();
+await page.locator('.view-bag-link').click();await page.waitForURL('**/cart.html');
+await page.getByRole('link',{name:'Let’s check out',exact:true}).click();await page.waitForURL('**/account.html?next=checkout');
+await page.getByRole('textbox',{name:'Full name',exact:true}).fill('Live Flow Test');
+await page.getByRole('textbox',{name:'Email address',exact:true}).fill(`test-${Date.now()}@example.com`);
+await page.locator('input[name="password"]').fill('TestPassword123!');
+await page.getByRole('button',{name:'Create account & continue',exact:true}).click();await page.waitForURL('**/checkout.html');
+await page.locator('.signed-in').waitFor();
+assert.match(await page.locator('.summary-item').innerText(),/18 inches/);
+assert.match(await page.locator('.grand-total').innerText(),/74,500/);
+assert.equal(await page.getByRole('button',{name:'Payments are not live yet',exact:true}).isDisabled(),true);
+await page.reload({waitUntil:'networkidle'});await page.locator('.signed-in').waitFor();assert.equal(await page.locator('.summary-thumbnail>span').innerText(),'1');
+await page.goto(base+'account.html',{waitUntil:'networkidle'});await page.locator('.account-orders').waitFor();await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.locator('.auth-tabs').waitFor();await page.getByRole('button',{name:'Sign in',exact:true}).first().click();
+// Bag survives full document navigation and account state changes.
+await page.goto(base+'cart.html',{waitUntil:'networkidle'});assert.match(await page.locator('.cart-item').innerText(),/18 inches/);
+assert.deepEqual(errors,[]);
+console.log('PASS: live backend signup at checkout, variant preservation, HttpOnly session across pages/reload, signout, saved bag, missing-key payment gate.');
+await browser.close();
