@@ -1,6 +1,6 @@
 # Blush N Bundles · Mobile-first, multi-page storefront
 
-Champagne gold and blush pink. React + Vite with true multi-page HTML entry points, plus a separate optional Express/Flutterwave backend.
+Baby pink with champagne-gold accents. React + Vite with true multi-page HTML entry points, plus a separate optional Express/Flutterwave backend.
 
 ## Publish on GitHub Pages
 
