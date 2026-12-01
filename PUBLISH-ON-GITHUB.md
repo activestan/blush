@@ -56,7 +56,7 @@ Upload/commit the refreshed `docs` folder, including its HTML files and asset fo
 
 ## Optional: build and publish with GitHub Actions
 
-An optional workflow is available in the downloadable source package at `.github/workflows/deploy-pages.yml`. It was omitted from this repository because the publishing token did not grant workflow permission. You do not need it for the simpler main → /docs publishing option. It is manual by default.
+An optional workflow is included at `.github/workflows/deploy-pages.yml`. It is manual by default, so it does not interfere with the simpler `/docs` publishing option.
 
 1. Upload the source files and the `.github` workflow folder.
 2. Set **Settings → Pages → Source → GitHub Actions** instead of deploying a branch.
@@ -68,3 +68,11 @@ Choose **one** Pages publishing method: the committed `/docs` folder, or GitHub 
 ## Before going live as a shop
 
 The catalog, prices, discounts, product claims, AI-generated model/product images, delivery rates, business contacts, and policies are sample content. Confirm or replace them before accepting orders. The real Flutterwave payment path has not been tested with merchant credentials in this preview.
+
+## Store studio update
+
+`admin.html` is now included in `docs/`. On GitHub Pages it is an **interactive, fictional demo**, with sample members/orders and edits saved only in the current browser. No real owner account, database, SMTP, Telegram token, customer details, or payment keys are embedded. Do not enter real customer information into the demo.
+
+For the actual password-protected dashboard and verified payment alerts, deploy the complete application to a VPS using **VPS-SETUP.md**, then use that VPS's `/admin.html`. The live store and admin/API should share one HTTPS domain. Use **OWNER-GUIDE.md** for daily management.
+
+To rebuild after editing source: `npm ci && npm run build:pages`, commit the updated `docs/` with the source, and keep Pages set to **main → /docs**. The production VPS uses `npm run build` (`dist/`), not the static demo build. An optional GitHub Actions workflow is not required and may be omitted when repository token permissions do not allow workflow changes.

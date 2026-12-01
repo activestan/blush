@@ -1,137 +1,102 @@
-# Blush N Bundles · Mobile-first, multi-page storefront
+# Blush N Bundles · Storefront + owner studio
 
-Baby pink with champagne-gold accents. React + Vite with true multi-page HTML entry points, plus a separate optional Express/Flutterwave backend.
+A mobile-first, genuinely multi-page baby-pink hair store, with a private VPS backend and a clearly labelled GitHub Pages demo. The redundant hero eyebrow has been removed; the announcement bar remains. Champagne-gold is now a restrained accent.
 
-## Publish on GitHub Pages
+## Two distinct deployments
 
-**Start with [PUBLISH-ON-GITHUB.md](PUBLISH-ON-GITHUB.md).** The committed `docs/` folder is the complete, already-built static storefront. GitHub Pages can publish directly from **main → /docs**, without installing or building anything. Source repository: https://github.com/activestan/blush. Publishing the repository does not automatically enable GitHub Pages; that is configured separately in repository settings.
+| | GitHub Pages | VPS / live backend |
+|---|---|---|
+| Build | `npm run build:pages` → `docs/` | `npm run build` → `dist/` |
+| Storefront | Browse, variants, saved bag/favourites | Same, with database-driven products and page images |
+| Signup / checkout | Explicitly disabled | Customer signup/signin, Flutterwave hosted checkout |
+| `admin.html` | Fictional sample data; changes only in this browser | Private owner login, real protected APIs |
+| Images | Demo uploads stay in browser storage | Owner uploads saved privately on server, served as public product/page media |
+| Notifications | No messages sent | Durable Telegram + SMTP email outbox after confirmed payment |
 
-### Page map
+Published demo: https://activestan.github.io/blush/ · Studio: `admin.html`.
+GitHub Pages cannot execute Express, protect real customer records, store merchant keys, or send private notifications. Never put real customer information into the public demo. Demo edits do not sync to a VPS or another device; use View storefront / reload to see local demo edits. Large browser uploads may exceed localStorage capacity; the live server supports 8 MB uploads.
 
-| Page | URL |
-| --- | --- |
-| Home | `index.html` |
-| Shop | `shop.html` |
-| Filtered collection | `shop.html?category=Ponytails` |
-| Product detail | `product.html?id=body-wave` |
-| Our story | `about.html` |
-| Hair care guide | `hair-care.html` |
-| FAQs | `faq.html` |
-| Shopping bag | `cart.html` |
-| Account | `account.html` |
-| Checkout | `checkout.html` |
-| Delivery & returns | `delivery.html` |
-| Contact | `contact.html` |
-| Privacy | `privacy.html` |
-| Terms | `terms.html` |
-| Not found | `404.html` |
+## Run locally
 
-These are **13 separate HTML pages, plus a 404 page**, not anchor sections on a single page. Links load normal documents; product query parameters identify products in the reusable product-page template. Browser storage preserves shopping state across those full page transitions.
-
-## Mobile-first design
-
-- Phone styles are the default; tablet/desktop use progressive `min-width` media queries.
-- Persistent thumb-friendly Home / Shop / Bag / Account navigation on phones.
-- Safe-area padding for modern phone screens, touch-friendly controls, two-column product cards, and vertically stacked forms.
-- Dedicated shop search, category filters, favourites, sort controls, product length selectors, and quantity controls.
-- Locally served fonts and optimized WebP images, no CDN dependency.
-- Tested at 320px, 390px, 768px, and 1440px, including a repository-style subdirectory URL.
-
-## Run the static GitHub Pages version locally
-
-Requires Node.js 20.12+.
+Requires Node.js 22 LTS and npm; native packages may need compiler/build tools on unsupported platforms.
 
 ```sh
-npm install
-npm run build:pages
-npm run preview:pages
-```
-
-Open port 3000. To test repository hosting specifically, open `/blush-n-bundles/` on the same server. Every page, image, font, and asset resolves under that prefix. `docs/` is deliberately committed/preserved as the upload-ready site.
-
-Static mode is compiled with `VITE_STATIC_PREVIEW=true` by the `pages` build mode. No runtime backend detection or silent fake authentication is used.
-
-### Static features and limits
-
-Browsing, filtering, sorting, product variants, saved favourites, and the bag work entirely in the browser. The bag and favourites persist via localStorage on the same browser/device, not across devices. Accounts, orders, newsletter subscriptions, and payments require a backend and are visibly unavailable in this mode. The account screen links to a clearly labelled delivery/totals preview. Payment stays disabled. The delivery-preview form does not submit or store addresses.
-
-The GitHub Pages build makes **zero `/api` requests** and includes no server, account database, cookies, API secrets, or simulated successful payments. GitHub may process technical hosting requests under its own terms.
-
-## Run the backend-enabled version
-
-```sh
-npm install
+npm ci
+cp .env.example .env
+# Set a separate ADMIN_EMAIL and unique ADMIN_PASSWORD (12–128 characters).
 npm run dev
 ```
 
-This runs the separate Express server and development frontend on port 3000, with static-preview mode off. You can use another port through `PORT`.
+Open `http://localhost:3000/` and `http://localhost:3000/admin.html`. There is no default owner password. Public signup always creates customers, never administrators. Remove `ADMIN_PASSWORD` from `.env` after first startup. Owner email cannot silently promote an existing customer.
 
-For the production backend-enabled build:
+Production deployment and backups: **[VPS-SETUP.md](VPS-SETUP.md)**.
+Owner instructions: **[OWNER-GUIDE.md](OWNER-GUIDE.md)**.
+Public demo publishing: **[PUBLISH-ON-GITHUB.md](PUBLISH-ON-GITHUB.md)**.
+Merchant onboarding: **[CLIENT-FLUTTERWAVE-SETUP.md](CLIENT-FLUTTERWAVE-SETUP.md)**.
 
-```sh
-npm run build
-npm start
-```
+## Owner studio
 
-This version is intended for a Node-capable HTTPS host, **not GitHub Pages**.
+- **Overview:** paid order value, members, product counts, seven-day sales chart, fulfillment stages, recent orders, low stock, quick actions.
+- **Orders:** search/filter, CSV export, detailed customer/address/contact/items/totals/payment view, courier references, internal notes, fulfillment updates, archive/restore. Manual orders start pending; recording an actual offline payment never charges a card. Website payments can only be confirmed by Flutterwave verification. Paid line items/totals stay immutable.
+- **Products:** create/read/edit/archive, active/draft visibility, length-specific prices and stock, main photo and up to eight gallery photos. Zero stock cannot check out.
+- **Members:** registered customers, order history, creation/editing, suspension/archive/reactivation. Archiving preserves order/account audit history; it is not irreversible erasure.
+- **Media:** JPG/PNG/WebP/AVIF upload, image processing to optimized WebP, labels/alt metadata, deletion of unreferenced assets. Referenced product/page/historical-order images cannot be removed accidentally. Alt metadata is saved in the library; public page/product alt text currently uses descriptive slot/product labels.
+- **Pages & imagery:** homepage hero, story, care, account, bundles and ponytails images; hero text/script, announcement and delivery configuration.
+- **Notifications:** configuration status and delivery trail, retry blocked/failed jobs, Telegram connection test. Credentials never appear in the browser dashboard.
+- **Settings:** contacts/socials, shipping rates/free threshold, notification toggles, owner password and audit trail.
 
-### Account and checkout flow in backend mode
+Archiving is the safe delete operation for business records. It does not refund a payment. Process refunds directly in Flutterwave and reconcile separately. Media supports actual deletion when unused. Members can be restored by editing their status; products and orders can be restored in their archived views.
 
-1. Guests browse and build a bag without an account.
-2. Checkout sends guests to `account.html?next=checkout`.
-3. Signup or sign-in creates a secure server session and navigates to `checkout.html`; the existing bag remains.
-4. The server validates variants/quantities and recalculates prices and delivery.
-5. Flutterwave Standard returns a hosted payment URL.
-6. On return to `checkout.html?payment=return`, the server verifies the transaction's successful status, reference, currency, and exact amount with Flutterwave.
-7. Only a verified payment marks the order paid and clears the bag. Confirmed orders appear on the account page.
+## Payments + notifications
 
-Copy `.env.example` to `.env`, configure `FLW_SECRET_KEY` using a **test** secret key and set `PUBLIC_URL` to the live HTTPS origin without a trailing slash. Restart the server. Never put payment secrets in React code, public GitHub files, or chat. No public key is required for this hosted-payment integration.
+Server prices and stock are authoritative. Flutterwave v3 verification checks transaction status, currency, exact amount and stored reference, not browser claims. Signed webhooks and the browser-return endpoint both use the same idempotent confirmation transaction. Stock changes and one outbox entry per order/channel are committed together. Callback repeats do not decrement stock or queue messages again.
 
-Account, order, session, and newsletter data in this prototype uses `data/store.json`. Passwords use salted scrypt hashes. Sessions use HttpOnly and SameSite=Lax cookies, with Secure cookies in production. Development file serving denies access to the data directory. The JSON store is not appropriate for scaled/concurrent production use; see the launch checklist.
+Telegram includes full customer/recipient name, email, phone, full delivery address and note, each item/length/quantity/price, subtotal/delivery/total, payment reference and an owner-signin order link. Use a private staff destination only. Customer emails contain order/paid total/items/delivery details and account link. SMTP errors retry with backoff; missing credentials show blocked rather than pretending to send. Remote delivery is at-least-once: a provider accepting a message just before a process crash can produce a duplicate on retry.
 
-## Project files
+No real merchant transaction, Telegram send, or SMTP send has been tested without the owner's credentials. The application remains pre-launch until configured and end-to-end acceptance tested.
 
-- `src/main.jsx`: page entry selection and common shell
-- `src/store.jsx`: persistent cart/favourites and server API boundary
-- `src/components.jsx`: shared navigation, footer, product cards
-- `src/pages.jsx`: home, shop, product, brand, care, and information pages
-- `src/commerce.jsx`: bag, account, checkout
-- `src/styles.css`: mobile-first responsive design
-- `shared/catalog.js`: sample catalog and prices
-- `public/images/`: optimized WebP assets
-- `public/fonts/`: DM Sans / Playfair Display and their font licenses
-- `vite.config.js`: multiple HTML build inputs and relative base URLs
-- `docs/`: upload-ready static GitHub Pages build
-- `server.js`: optional account/payment backend
-- Optional GitHub Actions deployment workflow: available in the downloadable source package; omitted from this repository because the publishing token did not grant workflow permission. Use main → /docs for Pages hosting without Actions.
-- `scripts/preview-pages.mjs`: static server with a repository-subdirectory test mount
+## Storage / security boundaries
 
-## Tests
+SQLite (`data/store.sqlite`, WAL) holds salted scrypt passwords, hashed session tokens, CSRF secrets, products, members, orders, settings, audit and outbox. Uploaded public images live in `data/media/`. Old `data/store.json` user/order data is imported once; legacy sessions are intentionally discarded. Back up and restrict both the database and media. Never publish them to GitHub. The server is single-instance; do not run multiple notification workers against the same database.
 
-With the static preview running:
+Owner APIs require an active admin session. Mutation requests enforce CSRF for authenticated sessions and same-origin checks; auth endpoints are rate-limited. Production cookies require HTTPS. Internal staff notes/stock warnings are omitted from customer order responses. Uploads are raster-only, size/pixel limited, decoded and re-encoded; no SVG/HTML uploads. API responses use no-store. Do not expose the Vite development server publicly in production.
+
+## Pages / source
+
+15 HTML entry points: home, shop, product, about, hair-care, faq, cart, account, checkout, delivery, contact, privacy, terms, 404, admin. Query parameters select product/filter/admin views; page links load actual documents.
+
+- `src/pages.jsx`, `components.jsx`, `commerce.jsx`, `styles.css`: public store.
+- `src/admin.jsx`, `admin.css`, `admin-data.js`: owner UI, live API adapter and fictional static mode.
+- `src/store.jsx`: catalog/content/session/cart API context.
+- `shared/catalog.js`, `shared/content.js`: first-run product/default content seeds.
+- `server.js`, `backend/db.js`, `backend/notifications.js`: private server and outbox.
+- `public/`: local fonts/licenses and illustrative images.
+- `docs/`: generated static demo, safe to publish; no secrets or real records.
+
+## Validation
 
 ```sh
 npx playwright install --with-deps chromium
+npm run build:pages
+# Run npm run preview:pages in another terminal, port 3000.
 npm test
-```
-
-The static smoke test covers all 14 page entry points at four viewport widths; image/route errors; horizontal overflow; real document navigation; product variants and quantities; persistent bag and favourites; filters/search/sorting; mobile navigation; transparent disabled account/payment states; delivery totals; and the absence of backend requests.
-
-For the backend-enabled flow, run the dev server on port 3001, then:
-
-```sh
+# A separate disposable backend on 3001, without real payment/provider keys:
+PORT=3001 DATA_DIR=./data/test ADMIN_EMAIL=owner@example.test ADMIN_PASSWORD='Choose-A-Test-Password!' npm run dev
+# In another terminal:
+TEST_ADMIN_PASSWORD='Choose-A-Test-Password!' node tests/admin.mjs
 node tests/live.mjs
+# Fully isolated mock-provider verification/webhook test:
+node tests/payment.mjs
+# With static preview running:
+node tests/admin-static.mjs
 ```
 
-This tests real signup, account session persistence across pages/refresh, checkout continuation with the selected variant, signout, bag preservation, and the missing-payment-key gate. It creates a local test account, which should be removed before launch. No real Flutterwave payment has been attempted.
+Use disposable test storage only: tests create accounts/products/manual orders and may mark manual payments received. Never run them on production. `tests/admin.mjs` defaults to a documented test-only password; that password is not an application default or a deployed credential. Configure `TEST_URL`, `TEST_ADMIN_EMAIL`, `TEST_ADMIN_PASSWORD` for an isolated instance. Tests cover 14 public pages at four widths, eight admin views at four widths, owner isolation, CSRF/origin, image constraints, immutable paid totals, idempotent stock/outbox, guest/signup/bag continuity, and missing-key payment gate. Provider-mocked tests are not a substitute for real merchant acceptance tests.
 
-## Production launch checklist
+## Remaining launch work
 
-The backend is a functional prototype, not an audited production commerce system.
-
-- Approve actual products, stock, claims, prices, discounts, image rights, delivery rates, business contacts, dispatch timelines, policies, and taxes.
-- Replace AI-generated catalog photography with accurate, owned product images. The packaging photo was provided by the user.
-- Migrate the JSON store to a transactional database with durable sessions, inventory, stock reservations, order management, and fulfillment.
-- Implement authenticated Flutterwave webhooks, server-side re-verification, idempotency, and reconciliation. Browser-return verification alone misses abandoned callbacks.
-- Add password reset, email verification, transactional messages, production-grade rate controls, monitoring, backups, and appropriate privacy/consent processes.
-- Test the complete successful/cancelled/failed payment lifecycle with merchant test credentials, then configure live credentials securely.
+- Configure actual VPS HTTPS domain, owner, Flutterwave test/live keys + webhook, private Telegram bot/chat and verified SMTP sender. Test delivery and provider failures.
+- Approve actual catalog/stock/claims/discounts, photograph rights, contacts, taxes, delivery timelines and final legal/privacy/returns text. Catalog/hero photography is illustrative AI imagery; use accurate owned product photos before trading.
+- Add operational monitoring, secure offsite backups and restore drills. Arrange password recovery (no self-service reset/email verification is included), owner MFA/SSO or a private admin access layer if required, and privacy/retention/erasure procedures.
+- Inventory is checked before checkout and decremented at payment confirmation, not reserved. Concurrent paid checkouts can oversell; warnings flag shortages. Add timed reservations before running scarce/high-volume stock.
+- Automated refund/reversal reconciliation, multi-admin permissions, customer password reset and cross-device carts are not included. Shipping edits do not resend email automatically.

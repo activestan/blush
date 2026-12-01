@@ -9,13 +9,22 @@
     "test": "node tests/multipage.mjs",
     "build:pages": "vite build --mode pages",
     "preview:pages": "node scripts/preview-pages.mjs",
-    "package:github": "python scripts/package-github.py"
+    "package:github": "python scripts/package-github.py",
+    "test:live": "node tests/live.mjs",
+    "test:admin": "node tests/admin.mjs",
+    "test:admin-demo": "node tests/admin-static.mjs",
+    "test:payment": "node tests/payment.mjs"
   },
   "dependencies": {
+    "better-sqlite3": "^11.10.0",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
     "lucide-react": "^0.468.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "sharp": "^0.35.6",
     "vite": "^6.1.0"
   },
   "devDependencies": {
