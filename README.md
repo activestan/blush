@@ -96,7 +96,7 @@ Use disposable test storage only: tests create accounts/products/manual orders a
 ## Remaining launch work
 
 - Configure actual VPS HTTPS domain, owner, Flutterwave test/live keys + webhook, private Telegram bot/chat and verified SMTP sender. Test delivery and provider failures.
-- Approve actual catalog/stock/claims/discounts, photograph rights, contacts, taxes, delivery timelines and final legal/privacy/returns text. Catalog/hero photography is illustrative AI imagery; use accurate owned product photos before trading.
+- Approve actual catalog/stock/claims/discounts, photograph rights, contacts, taxes, delivery timelines and final legal/privacy/returns text. Catalog photography is illustrative AI imagery; use accurate owned product photos before trading. The homepage portrait is now cropped from the supplied reference screenshot, preserving the original face/hair/clothing; obtain the original high-resolution portrait and confirm its rights before launch.
 - Add operational monitoring, secure offsite backups and restore drills. Arrange password recovery (no self-service reset/email verification is included), owner MFA/SSO or a private admin access layer if required, and privacy/retention/erasure procedures.
 - Inventory is checked before checkout and decremented at payment confirmation, not reserved. Concurrent paid checkouts can oversell; warnings flag shortages. Add timed reservations before running scarce/high-volume stock.
 - Automated refund/reversal reconciliation, multi-admin permissions, customer password reset and cross-device carts are not included. Shipping edits do not resend email automatically.
